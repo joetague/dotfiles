@@ -40,6 +40,11 @@
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\bin\\'")
   (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\coverage\\'")
   (setopt
+   ;; Use Projectile's root (e.g. ~/proj/<repo>) without prompting, ahead of
+   ;; saved session folders, so a stray `~' folder can't capture projects.
+   ;; Files outside any project don't start LSP rather than prompting.
+   lsp-auto-guess-root t
+
    lsp-enable-on-type-formatting nil
    lsp-enable-indentation nil
    lsp-enable-snippet nil
