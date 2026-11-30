@@ -17,7 +17,7 @@ Layers follow Spacemacs conventions (`~/.emacs.d/doc/CONVENTIONS.org`). Each lay
 Active (see `dotspacemacs-configuration-layers` in `.spacemacs`):
 
 - **personal**: `jpt/*` utilities (JWT decode, UUIDs, line manipulation, true/false toggle, unix timestamps, native-comp helper). Keybindings under `SPC o` (`SPC o t` text, `SPC o u` utilities, `SPC o p` projectile).
-- **personal-devtools**: `mise`, `treesit-auto`, tree-sitter language sources, Projectile search path (`~/proj/`, depth 2).
+- **personal-devtools**: `mise`, `treesit-auto`, tree-sitter language sources, ts-mode links to the classic modes (extra parent, leader keys, and their `-local-vars-hook`, where layers start LSP; `-mode-hook` too for json/yaml), Projectile search path (`~/proj/`, depth 2).
 - **personal-lsp**: no owned packages. `emacs-lsp-booster` advice; on-type formatting and indentation off (language tools like CIDER own that); Java: pinned JDT download URL, 4GB heap, autobuild off; Pyright multi-root off.
 - **personal-magit**: no owned packages. Git at `/opt/homebrew/bin/git`; repo dirs `~/.emacs.d` and `~/proj/` (depth 4); Forge owned account `joetague`.
 - **personal-org**: org files in `~/org/`, agenda files `learning.org` and `life.org`, custom agenda view `z` (org-super-agenda), weekly encrypted journal starting Monday, `:crypt:` entries GPG-encrypted. Babel languages load lazily on first src-block execution.
