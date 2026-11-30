@@ -50,4 +50,42 @@
           (cons "emacs-lsp-booster" orig-result))
       orig-result)))
 
+(require 'seq)
+
+(defun personal-lsp--mise-java-runtimes ()
+  "Return `lsp-java-configuration-runtimes' for JDKs installed by mise.
+Uses mise's major-version links (`temurin-NN') so patch upgrades need no
+edit.  The runtime that mise's `global' link resolves to is the default,
+otherwise the highest version.  Returns [] when mise has no Java installs."
+  (let* ((dir (expand-file-name
+               "installs/java"
+               (or (getenv "MISE_DATA_DIR") "~/.local/share/mise")))
+         (global (let ((link (expand-file-name "global" dir)))
+                   (and (file-exists-p link) (file-truename link))))
+         (runtimes
+          (when (file-directory-p dir)
+            (sort
+             (delq nil
+                   (mapcar
+                    (lambda (name)
+                      (when (string-match "\\`temurin-\\([0-9]+\\)\\'" name)
+                        (let ((path (expand-file-name name dir)))
+                          (when (file-directory-p path)
+                            (list (string-to-number (match-string 1 name))
+                                  path)))))
+                    (directory-files dir)))
+             (lambda (a b) (< (car a) (car b))))))
+         (default (or (seq-find (lambda (r) (equal (file-truename (cadr r)) global))
+                                runtimes)
+                      (car (last runtimes)))))
+    (vconcat
+     (mapcar (lambda (r)
+               (let ((major (car r)))
+                 (append (list :name (if (= major 8)
+                                         "JavaSE-1.8"
+                                       (format "JavaSE-%d" major))
+                               :path (cadr r))
+                         (when (eq r default) '(:default t)))))
+             runtimes))))
+
 ;;; funcs.el ends here
