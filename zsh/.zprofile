@@ -54,6 +54,8 @@ export ASPELL_CONF="per-conf $XDG_CONFIG_HOME/aspell/aspell.conf; personal $XDG_
 # Emacs related (agents get EDITOR=true from ~/.zshenv)
 export EMACS_SOCKET_NAME="${TMPDIR}/emacs${UID}/server"
 [[ -z "$DISABLE_SHELL_TOOLING" ]] && export EDITOR="emacsclient -c --socket-name ${EMACS_SOCKET_NAME}"
+# lsp-mode reads this when it is compiled; must match `lsp-use-plists t'
+export LSP_USE_PLISTS=true
 
 # Agent client settings
 export OPENCODE_DISABLE_LSP_DOWNLOAD=true
