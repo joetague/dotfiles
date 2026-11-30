@@ -36,11 +36,15 @@
                     (python "https://github.com/tree-sitter/tree-sitter-python" "v0.23.6")))
     (add-to-list 'treesit-language-source-alist source)))
 
-;; Spacemacs uses bind-map to create per-mode evil leader keymaps (the ","
-;; prefix).  These are keyed by exact mode symbol, so *-ts-modes get nothing.
-;; Fix: (1) re-parent ts-modes so hooks and derived-mode-p checks work, and
-;;      (2) use spacemacs/inherit-leader-keys-from-parent-mode to give each
-;;          ts-mode a leader keymap that inherits from the classic mode's.
+;; Spacemacs keys several things by exact mode symbol, so *-ts-modes (which
+;; treesit-auto selects) miss setup meant for the classic modes:
+;; - per-mode evil leader keymaps (the "," prefix, via bind-map);
+;; - `<mode>-local-vars-hook', run by `spacemacs//run-local-vars-mode-hook'.
+;;   Most language layers start LSP, company and eldoc from it.
+;; Fix: (1) add the classic mode as an extra parent so `derived-mode-p'
+;;          checks match, keeping the ts-mode's real parent;
+;;      (2) give each ts-mode a leader keymap inheriting the classic one;
+;;      (3) run the classic local-vars hook from the ts-mode's one.
 (defvar personal-devtools--ts-mode-parents
   '((python-ts-mode     . python-mode)
     (js-ts-mode         . js2-mode)
@@ -57,13 +61,42 @@
     (toml-ts-mode       . conf-toml-mode))
   "Alist mapping tree-sitter modes to their classic Spacemacs counterparts.")
 
+(defvar personal-devtools--ts-modes-forwarding-mode-hook
+  '(json-ts-mode yaml-ts-mode)
+  "Ts-modes that also run their classic mode's `-mode-hook'.
+The json and yaml layers start LSP from `json-mode-hook' and
+`yaml-mode-hook' rather than a local-vars hook.  Other classic mode
+hooks are not forwarded: some (e.g. `js2-mode-hook') expect the classic
+mode's parser.")
+
+(defun personal-devtools--classic-mode ()
+  "Return the classic mode for the current ts-mode buffer, or nil."
+  (alist-get major-mode personal-devtools--ts-mode-parents))
+
+(defun personal-devtools--run-classic-local-vars-hook ()
+  "Run the classic mode's local-vars hook in a ts-mode buffer."
+  (when-let* ((classic (personal-devtools--classic-mode)))
+    (run-hooks (intern (format "%S-local-vars-hook" classic)))))
+
+(defun personal-devtools--run-classic-mode-hook ()
+  "Run the classic mode's mode hook in a ts-mode buffer."
+  (when-let* ((classic (personal-devtools--classic-mode)))
+    (run-hooks (intern (format "%S-hook" classic)))))
+
 (defun personal-devtools--setup-ts-modes ()
-  "Re-parent all ts-modes and inherit Spacemacs leader keys."
+  "Link ts-modes to their classic modes' parents, leader keys and hooks."
   (dolist (pair personal-devtools--ts-mode-parents)
     (let ((ts-mode (car pair))
           (classic-mode (cdr pair)))
-      (derived-mode-set-parent ts-mode classic-mode)
-      (spacemacs/inherit-leader-keys-from-parent-mode ts-mode classic-mode))))
+      (derived-mode-add-parents
+       ts-mode (seq-union (get ts-mode 'derived-mode-extra-parents)
+                          (list classic-mode)))
+      (spacemacs/inherit-leader-keys-from-parent-mode ts-mode classic-mode)
+      (add-hook (intern (format "%S-local-vars-hook" ts-mode))
+                #'personal-devtools--run-classic-local-vars-hook)
+      (when (memq ts-mode personal-devtools--ts-modes-forwarding-mode-hook)
+        (add-hook (intern (format "%S-hook" ts-mode))
+                  #'personal-devtools--run-classic-mode-hook)))))
 
 ;; Run after all layers have configured their keybindings.
 (add-hook 'after-init-hook #'personal-devtools--setup-ts-modes)
