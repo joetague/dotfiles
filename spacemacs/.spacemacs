@@ -155,7 +155,8 @@ This function should only modify configuration layer settings."
              python-auto-set-local-pyenv-version nil
              python-auto-set-local-pyvenv-virtualenv nil
              python-backend 'lsp
-             python-lsp-server 'pyright
+             ;; ty (Astral) via lsp-mode's lsp-python-ty; ruff runs alongside as an add-on
+             python-lsp-server 'ty
              python-formatter 'ruff
              python-format-on-save t
              python-sort-imports-on-save t

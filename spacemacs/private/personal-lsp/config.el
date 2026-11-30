@@ -89,9 +89,6 @@
           tab-width 4
           indent-tabs-mode nil))
 
-(with-eval-after-load 'lsp-pyright
-  (setopt lsp-pyright-multi-root nil))
-
 (with-eval-after-load 'lsp-ruff
   (setopt lsp-ruff-advertize-organize-imports t
           lsp-ruff-advertize-fix-all t))
