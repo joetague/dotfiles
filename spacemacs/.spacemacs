@@ -786,9 +786,14 @@ If you are unsure, try setting them in `dotspacemacs/user-config' first."
   (add-to-list 'package-pinned-packages '(evil-ghostel . "melpa-stable") t)
 
   ;; Native compilation settings (Emacs 29+)
-  ;; Disable JIT compilation - only compile during package install
+  ;; Disable JIT compilation - only compile during package install.
+  ;; JIT compiles on load and retries failed compiles every startup;
+  ;; `package-native-compile' compiles once, in the background, when
+  ;; package.el (which Spacemacs uses) installs or updates a package.
+  ;; Existing packages: run `jpt/native-compile-packages' (SPC o u c).
   (when (native-comp-available-p)
     (setq native-comp-jit-compilation nil)
+    (setq package-native-compile t)
     (setq native-comp-speed 2)
     (setq native-comp-jit-compilation-report-warnings-errors nil))
 
