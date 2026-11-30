@@ -35,10 +35,13 @@
 
 (with-eval-after-load 'lsp-mode
   (advice-add 'lsp-resolve-final-command :around #'lsp-booster--advice-final-command)
-  ;; See https://github.com/emacs-lsp/lsp-mode/blob/master/lsp-mode.el#L344 for default ignores
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\build\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\bin\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\coverage\\'")
+  ;; Extra watch ignores; lsp-mode's defaults (`lsp-file-watch-ignored-directories')
+  ;; already cover .git, .venv, node_modules, __pycache__, .mypy_cache, dist,
+  ;; target, etc.  Use "[/\\\\]name\\'": no backslash before the name, since
+  ;; "\\b" and "\\c" are regexp escapes (word boundary, category).
+  (dolist (dir '("build" "bin" "coverage" "\\.ruff_cache"))
+    (add-to-list 'lsp-file-watch-ignored-directories
+                 (concat "[/\\\\]" dir "\\'")))
   (setopt
    ;; Use Projectile's root (e.g. ~/proj/<repo>) without prompting, ahead of
    ;; saved session folders, so a stray `~' folder can't capture projects.
