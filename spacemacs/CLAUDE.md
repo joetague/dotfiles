@@ -34,6 +34,12 @@ Inactive (defined, not in the layer list):
 
 Environment comes from `~/.spacemacs.env`, pinned in `dotspacemacs/user-env`. Without the pin the path depends on how Emacs was launched (Dock vs terminal). Regenerate it with `SPC f e E` after changing `zsh/.zprofile`. Changing `LSP_USE_PLISTS` also means trashing lsp-mode's elpa directory and restarting, so it reinstalls and recompiles with the new value (it must match `lsp-use-plists` in `personal-lsp`). `user-env` keeps `CC`/`LIBRARY_PATH` (emacs-plus owns those) and per-shell state (`PWD`, `__MISE_*`, starship and 1Password markers) out of the file; add new per-shell variables to that list.
 
+Native compilation happens at package install, never at startup: `user-init` turns JIT off (`native-comp-jit-compilation nil`; JIT retried failed compiles on every launch, and Spacemacs silences the errors) and sets `package-native-compile t` (Spacemacs installs through `package-install`, so new and updated packages compile in the background). Maintenance:
+- After an Emacs upgrade, run `SPC o u c` (`jpt/native-compile-packages`) once: the new build gets a fresh `~/.emacs.d/eln-cache/<version>-<hash>/`, and nothing else fills it with JIT off.
+- After `brew upgrade gcc`/`libgccjit`, reinstall emacs-plus if compiles fail: its `native-comp-driver-options` hardcode `Cellar/gcc/<version>`, and its `Info.plist` `LIBRARY_PATH` holds the macOS-specific gcc target directory.
+- Occasionally run `M-x native-compile-prune-cache` to drop `.eln` files left by old package versions.
+- Check: `M-: (native-comp-function-p (symbol-function 'evil-normal-state))` returns `t` (use a function from a package that is already loaded: an autoload stub returns `nil`).
+
 Most settings live in `dotspacemacs/user-config`, configured lazily with `with-eval-after-load`. `~/.spacemacs.local`, if present, is loaded at the end of user-config for machine-local overrides.
 
 Key choices: vertico (compleseus) with nerd-icons; vim editing style; shell is ghostel with zsh via the upstream `shell` layer (`SPC a t s g`), with vterm support disabled; fleetish-theme; undecorated-round frames.

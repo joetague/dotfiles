@@ -108,10 +108,14 @@
       (message "No valid Unix timestamp found at point."))))
 
 (defun jpt/native-compile-packages ()
-  "Native compile all installed packages asynchronously."
+  "Native compile all installed packages asynchronously.
+Compiles `package-user-dir' (Spacemacs's elpa/<version>/<branch>/) without
+loading the results, so lazily-loaded packages stay unloaded.  Needed once
+after an Emacs upgrade; new and updated packages compile on install via
+`package-native-compile'."
   (interactive)
   (when (native-comp-available-p)
-    (native-compile-async (expand-file-name "elpa" user-emacs-directory) 'recursively t)
+    (native-compile-async package-user-dir 'recursively nil)
     (message "Native compilation queued. Check *Async-native-compile-log* buffer.")))
 
 (defun jpt/company-statistics-add-lexical-cookie (&rest _)
