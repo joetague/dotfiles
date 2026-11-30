@@ -38,7 +38,7 @@ Native compilation happens at package install, never at startup: `user-init` tur
 - After an Emacs upgrade, run `SPC o u c` (`jpt/native-compile-packages`) once: the new build gets a fresh `~/.emacs.d/eln-cache/<version>-<hash>/`, and nothing else fills it with JIT off.
 - After `brew upgrade gcc`/`libgccjit`, reinstall emacs-plus if compiles fail: its `native-comp-driver-options` hardcode `Cellar/gcc/<version>`, and its `Info.plist` `LIBRARY_PATH` holds the macOS-specific gcc target directory.
 - Occasionally run `M-x native-compile-prune-cache` to drop `.eln` files left by old package versions.
-- Check: `M-: (native-comp-function-p (symbol-function 'lsp-request))` returns `t`.
+- Check: `M-: (native-comp-function-p (symbol-function 'evil-normal-state))` returns `t` (use a function from a package that is already loaded: an autoload stub returns `nil`).
 
 Most settings live in `dotspacemacs/user-config`, configured lazily with `with-eval-after-load`. `~/.spacemacs.local`, if present, is loaded at the end of user-config for machine-local overrides.
 
