@@ -49,6 +49,21 @@ This function should only modify configuration layer settings."
                       auto-completion-use-company-box nil
                       auto-completion-enable-sort-by-usage t)
 
+     ;; https://github.com/syl20bnr/spacemacs/tree/develop/layers/+lang/clojure/README.org
+     (clojure :variables
+              ;; clojure-backend 'cider                 ; when nil use cider and disable lsp
+              clojure-enable-kaocha-runner t            ; enable Kaocha test runner
+              cider-repl-display-help-banner nil        ; disable help banner
+              cider-print-fn 'puget                     ; pretty printing with sorted keys / set values
+              clojure-indent-style 'align-arguments
+              clojure-align-forms-automatically t
+              clojure-toplevel-inside-comment-form t ; clashes with LSP
+              cider-result-overlay-position 'at-point   ; results shown right after expression
+              cider-overlays-use-font-lock t
+              cider-repl-buffer-size-limit 100          ; limit lines shown in REPL buffer
+              nrepl-use-ssh-fallback-for-remote-hosts t ; connect via ssh to remote hosts
+              )
+
      ;; Alternative to Helm
      ;; https://github.com/syl20bnr/spacemacs/tree/develop/layers/%2Bcompletion/compleseus
      (compleseus :variables
@@ -155,7 +170,6 @@ This function should only modify configuration layer settings."
              python-auto-set-local-pyenv-version nil
              python-auto-set-local-pyvenv-virtualenv nil
              python-backend 'lsp
-             ;; ty (Astral) via lsp-mode's lsp-python-ty; ruff runs alongside as an add-on
              python-lsp-server 'ty
              python-formatter 'ruff
              python-format-on-save t
