@@ -51,7 +51,9 @@ This function should only modify configuration layer settings."
 
      ;; https://github.com/syl20bnr/spacemacs/tree/develop/layers/+lang/clojure/README.org
      (clojure :variables
-              ;; clojure-backend 'cider                 ; when nil use cider and disable lsp
+              ;; CIDER only; the layer defaults to 'lsp when the lsp layer is on.
+              ;; Switch to 'lsp (and install clojure-lsp) for linting/refactoring.
+              clojure-backend 'cider
               clojure-enable-kaocha-runner t            ; enable Kaocha test runner
               cider-repl-display-help-banner nil        ; disable help banner
               cider-print-fn 'puget                     ; pretty printing with sorted keys / set values
