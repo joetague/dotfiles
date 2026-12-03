@@ -46,7 +46,7 @@
     ;; Matches `personal-devtools--ts-mode-parents' in config.el.
     (setq treesit-auto-langs
           '(python javascript typescript tsx json yaml bash java css
-            dockerfile markdown html toml))
+            dockerfile toml))
     :config
     (treesit-auto-add-to-auto-mode-alist 'all)
     (global-treesit-auto-mode)))
