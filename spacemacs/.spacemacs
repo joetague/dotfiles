@@ -44,10 +44,27 @@ This function should only modify configuration layer settings."
                       auto-completion-minimum-prefix-length 1
                       auto-completion-idle-delay 0.2
                       auto-completion-private-snippets-directory "~/proj/dotfiles/spacemacs/private/snippets/"
-                      auto-completion-enable-snippets-in-popup t
+                      auto-completion-enable-snippets-in-popup nil
                       auto-completion-enable-help-tooltip t
                       auto-completion-use-company-box nil
                       auto-completion-enable-sort-by-usage t)
+
+     ;; https://github.com/syl20bnr/spacemacs/tree/develop/layers/+lang/clojure/README.org
+     (clojure :variables
+              ;; CIDER only; the layer defaults to 'lsp when the lsp layer is on.
+              ;; Switch to 'lsp (and install clojure-lsp) for linting/refactoring.
+              clojure-backend 'cider
+              clojure-enable-kaocha-runner t            ; enable Kaocha test runner
+              cider-repl-display-help-banner nil        ; disable help banner
+              cider-print-fn 'puget                     ; pretty printing with sorted keys / set values
+              clojure-indent-style 'align-arguments
+              clojure-align-forms-automatically t
+              clojure-toplevel-inside-comment-form t ; clashes with LSP
+              cider-result-overlay-position 'at-point   ; results shown right after expression
+              cider-overlays-use-font-lock t
+              cider-repl-buffer-size-limit 100          ; limit lines shown in REPL buffer
+              nrepl-use-ssh-fallback-for-remote-hosts t ; connect via ssh to remote hosts
+              )
 
      ;; Alternative to Helm
      ;; https://github.com/syl20bnr/spacemacs/tree/develop/layers/%2Bcompletion/compleseus
@@ -155,7 +172,6 @@ This function should only modify configuration layer settings."
              python-auto-set-local-pyenv-version nil
              python-auto-set-local-pyvenv-virtualenv nil
              python-backend 'lsp
-             ;; ty (Astral) via lsp-mode's lsp-python-ty; ruff runs alongside as an add-on
              python-lsp-server 'ty
              python-formatter 'ruff
              python-format-on-save t
@@ -256,7 +272,9 @@ This function should only modify configuration layer settings."
    dotspacemacs-frozen-packages '()
 
    ;; A list of packages that will not be installed and loaded.
-   dotspacemacs-excluded-packages '()
+   ;; yasnippet-snippets: ~2,400 community snippets I don't use; my own
+   ;; snippets (auto-completion-private-snippets-directory) still load.
+   dotspacemacs-excluded-packages '(yasnippet-snippets)
 
    ;; Defines the behaviour of Spacemacs when installing packages.
    ;; Possible values are `used-only', `used-but-keep-unused' and `all'.
@@ -684,7 +702,9 @@ This function should only modify configuration layer settings."
    ;; performance issues, instead of calculating the frame title by
    ;; `spacemacs/title-prepare' all the time.
    ;; (default "%I@%S")
-   dotspacemacs-frame-title-format "%I@%S"
+   ;; nil: frames are undecorated-round, so a computed title is never seen
+   ;; and `spacemacs/title-prepare' would run on every redisplay.
+   dotspacemacs-frame-title-format nil
 
    ;; Format specification for setting the icon title format
    ;; (default nil - same as frame-title-format)

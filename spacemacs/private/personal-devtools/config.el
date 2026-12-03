@@ -56,8 +56,6 @@
     (java-ts-mode       . java-mode)
     (css-ts-mode        . css-mode)
     (dockerfile-ts-mode . dockerfile-mode)
-    (markdown-ts-mode   . markdown-mode)
-    (html-ts-mode       . html-mode)
     (toml-ts-mode       . conf-toml-mode))
   "Alist mapping tree-sitter modes to their classic Spacemacs counterparts.")
 

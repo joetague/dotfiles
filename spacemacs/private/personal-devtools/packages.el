@@ -38,6 +38,15 @@
   "Initialize treesit-auto."
   (use-package treesit-auto
     :demand t
+    :init
+    ;; Only consider grammars we use.  treesit-auto checks every listed
+    ;; language with `treesit-language-available-p' each time a file is
+    ;; opened; a missing grammar costs a failed dlopen search, and the
+    ;; default (all ~60 recipes) added ~1s to every `find-file'.
+    ;; Matches `personal-devtools--ts-mode-parents' in config.el.
+    (setq treesit-auto-langs
+          '(python javascript typescript tsx json yaml bash java css
+            dockerfile toml))
     :config
     (treesit-auto-add-to-auto-mode-alist 'all)
     (global-treesit-auto-mode)))
