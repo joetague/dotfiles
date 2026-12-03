@@ -30,6 +30,21 @@
 
 (setq vc-follow-symlinks t)
 
+;; Performance
+;; Only git: every file open otherwise asks each VC backend (hg, cvs, ...)
+;; whether it owns the file, and bug-reference loads all their libraries.
+(setq vc-handled-backends '(Git))
+;; Skip `set-auto-mode's second, case-insensitive pass over auto-mode-alist.
+(setq auto-mode-case-fold nil)
+;; Don't compact font caches on GC; avoids stutter with nerd-icons.
+(setq inhibit-compacting-font-caches t)
+;; Read process output (LSP, CIDER) as it arrives instead of batching.
+(setq process-adaptive-read-buffering nil)
+;; Don't fontify text skipped over while scrolling fast.
+(setq fast-but-imprecise-scrolling t)
+;; Fall back to a minimal mode on files with very long lines (minified JS/JSON).
+(global-so-long-mode 1)
+
 ;; Disable auto-save globally; mode-specific hooks (e.g. org-journal) opt out
 ;; or re-enable as needed.
 (setopt auto-save-default nil)
