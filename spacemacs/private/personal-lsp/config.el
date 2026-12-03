@@ -33,6 +33,15 @@
               :around
               #'lsp-booster--advice-json-parse))
 
+;; Clients lsp-mode requires the first time `lsp' runs.  The default lists
+;; ~150, and loading them all took ~2s on the first file opened each
+;; session.  Keep to the languages the layers in .spacemacs start LSP for.
+;; Set before lsp-mode loads, so the defcustom keeps this value.
+(setq lsp-client-packages
+      '(lsp-bash lsp-clojure lsp-css lsp-dockerfile lsp-eslint
+        lsp-java lsp-javascript lsp-json lsp-markdown lsp-python-ty lsp-ruff
+        lsp-toml lsp-yaml))
+
 (with-eval-after-load 'lsp-mode
   (advice-add 'lsp-resolve-final-command :around #'lsp-booster--advice-final-command)
   ;; Extra watch ignores; lsp-mode's defaults (`lsp-file-watch-ignored-directories')
@@ -51,6 +60,7 @@
    lsp-enable-on-type-formatting nil
    lsp-enable-indentation nil
    lsp-enable-snippet nil
+   lsp-enable-suggest-server-download nil
 
    ;; symbol highlighting - `lsp-toggle-symbol-highlight` toggles highlighting
    lsp-enable-symbol-highlighting t
