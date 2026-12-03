@@ -44,7 +44,7 @@ This function should only modify configuration layer settings."
                       auto-completion-minimum-prefix-length 1
                       auto-completion-idle-delay 0.2
                       auto-completion-private-snippets-directory "~/proj/dotfiles/spacemacs/private/snippets/"
-                      auto-completion-enable-snippets-in-popup t
+                      auto-completion-enable-snippets-in-popup nil
                       auto-completion-enable-help-tooltip t
                       auto-completion-use-company-box nil
                       auto-completion-enable-sort-by-usage t)
@@ -272,7 +272,9 @@ This function should only modify configuration layer settings."
    dotspacemacs-frozen-packages '()
 
    ;; A list of packages that will not be installed and loaded.
-   dotspacemacs-excluded-packages '()
+   ;; yasnippet-snippets: ~2,400 community snippets I don't use; my own
+   ;; snippets (auto-completion-private-snippets-directory) still load.
+   dotspacemacs-excluded-packages '(yasnippet-snippets)
 
    ;; Defines the behaviour of Spacemacs when installing packages.
    ;; Possible values are `used-only', `used-but-keep-unused' and `all'.
@@ -700,7 +702,9 @@ This function should only modify configuration layer settings."
    ;; performance issues, instead of calculating the frame title by
    ;; `spacemacs/title-prepare' all the time.
    ;; (default "%I@%S")
-   dotspacemacs-frame-title-format "%I@%S"
+   ;; nil: frames are undecorated-round, so a computed title is never seen
+   ;; and `spacemacs/title-prepare' would run on every redisplay.
+   dotspacemacs-frame-title-format nil
 
    ;; Format specification for setting the icon title format
    ;; (default nil - same as frame-title-format)
