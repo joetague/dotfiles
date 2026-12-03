@@ -41,7 +41,7 @@ This function should only modify configuration layer settings."
                       auto-completion-tab-key-behavior 'cycle
                       auto-completion-complete-with-key-sequence nil
                       auto-completion-complete-with-key-sequence-delay 0.1
-                      auto-completion-minimum-prefix-length 1
+                      auto-completion-minimum-prefix-length 2  ; 1 sent an LSP request on nearly every keystroke
                       auto-completion-idle-delay 0.2
                       auto-completion-private-snippets-directory "~/proj/dotfiles/spacemacs/private/snippets/"
                       auto-completion-enable-snippets-in-popup nil

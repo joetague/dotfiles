@@ -42,6 +42,9 @@
 (setq process-adaptive-read-buffering nil)
 ;; Don't fontify text skipped over while scrolling fast.
 (setq fast-but-imprecise-scrolling t)
+;; Poll only buffers that can't use file notifications (kqueue on macOS);
+;; otherwise auto-revert checks every buffer every 5s.
+(setopt auto-revert-avoid-polling t)
 ;; Fall back to a minimal mode on files with very long lines (minified JS/JSON).
 (global-so-long-mode 1)
 
