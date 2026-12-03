@@ -68,8 +68,9 @@
    ;; Show lint error indicator in the mode line
    lsp-modeline-diagnostics-enable nil
 
-   ;; reference count for functions
-   lsp-lens-enable t
+   ;; Reference-count lenses: off, they add requests and overlay redraws
+   ;; after edits.
+   lsp-lens-enable nil
 
    ;; Efficient use of space in treemacs-lsp display
    treemacs-space-between-root-nodes nil
