@@ -21,13 +21,13 @@ Active (see `dotspacemacs-configuration-layers` in `.spacemacs`):
 - **personal-lsp**: no owned packages. `emacs-lsp-booster` advice; on-type formatting and indentation off (language tools like CIDER own that); Java: pinned JDT download URL, 4GB heap, autobuild off. Python uses ty (`python-lsp-server 'ty` in `.spacemacs`) with ruff as an lsp-mode add-on.
 - **personal-magit**: no owned packages. Git at `/opt/homebrew/bin/git`; repo dirs `~/.emacs.d` and `~/proj/` (depth 4); Forge owned account `joetague`.
 - **personal-org**: org files in `~/org/`, agenda files `learning.org` and `life.org`, custom agenda view `z` (org-super-agenda), weekly encrypted journal starting Monday, `:crypt:` entries GPG-encrypted. Babel languages load lazily on first src-block execution.
+- **personal-shell**: rexel (Rex multiplexer sessions in ghostel buffers), consult-rexel, and a local `rexel-dashboard` of block program status, all under `SPC o r` and `C-c C-r`. `jpt/rexel-push` sends the region or a prompt to an agent's block. `alert` uses macOS notifications for ghostel's program-status alerts. evil-ghostel's ESC-routing toggle moves from `C-c C-r` (rexel's prefix in block buffers) to `C-c M-e` and `SPC m e`. The upstream `shell` layer owns ghostel, shell-pop and terminal-here: a later layer's `init-<pkg>` takes ownership, so this layer must not define `init-` functions or `:toggle`s for upstream packages.
 - **personal-llm**: agent-shell and agent-shell-hq (`SPC $ a`), gptel and gptel-agent (`SPC $ g`), gptel-quick on Embark `?`, ob-gptel for org-babel. Backend is LM Studio: `personal-llm/refresh-lmstudio-models` fetches the model list from `personal-llm-lmstudio-base-url` (default `http://localhost:1234`). gptel pauses `window-purpose` while it runs (gptel issue #237).
 
 Inactive (defined, not in the layer list):
 
 - **dape**: Debug Adapter Protocol.
 - **personal-lang-clojure**: Clojure tooling stubs (clj-deps-new, jet, clay).
-- **personal-shell**: extras on the upstream `shell` layer, which owns `ghostel`/`evil-ghostel` since upstream `a10be2cb1`, so this layer must not define `init-` functions or `:toggle`s for them. Adds a magit `s` alias, a ghostel org-babel language, `SPC p '`/`SPC p $` project shells, and `terminal-here` (`SPC "`).
 - **work-org**: work org-capture templates.
 
 ## .spacemacs

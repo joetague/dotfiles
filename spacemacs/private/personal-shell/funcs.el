@@ -1,116 +1,69 @@
 ;;; funcs.el --- personal-shell layer functions file for Spacemacs. -*- lexical-binding: t -*-
 
+;;; Commentary:
+
+;; Rexel helpers from corruptmemory's init.el:
+;; https://github.com/corruptmemory/emacs-by-ai/blob/3e4cf5bc4/init.el#L1133-L1371
+
 ;;; Code:
 
-(defun spacemacs/projectile-shell-pop ()
-  "Pop-up a shell buffer at the project root.
-Customize `shell-default-shell' to control what type of shell
-buffer you create. This function will pop-up a full-width buffer
-and move your focus to it; to switch the current buffer view, use
-`spacemacs/projectile-shell'."
+(defvar rexel--conns)
+(declare-function rexel--hosts "rexel")
+(declare-function rexel--connect "rexel")
+(declare-function rexel--conn-endpoints "rexel")
+(declare-function rexel-block-buffers "rexel")
+(declare-function ghostel-paste-string "ghostel")
+(declare-function ghostel-send-string "ghostel")
+
+;; Verbatim from `cm/rexel-connect-hosts' (init.el L1175-L1188), renamed.
+;; consult-rexel lists the sessions of the servers rexel is connected to;
+;; this connects to every server rexel knows without attaching anything.
+;; corruptmemory runs it on an idle timer after startup; here it is a
+;; command (SPC o r c), keeping rexel and ghostel out of startup.
+(defun jpt/rexel-connect-hosts ()
+  "Connect rexel to every Rex server it knows and is not connected to.
+No session is attached.  A server that cannot be dialled is named in a
+message, by rexel or here."
   (interactive)
-  (let ((default-directory (projectile-acquire-root)))
-    (call-interactively 'spacemacs/default-pop-shell)))
+  (require 'rexel)
+  (dolist (host (rexel--hosts))
+    (unless (seq-find (lambda (conn) (equal (rexel--conn-endpoints conn) (cdr host)))
+                      rexel--conns)
+      (condition-case err
+          (rexel--connect host #'ignore)
+        (error (message "rexel: cannot connect to %s: %s"
+                        (or (car host) "this machine")
+                        (error-message-string err)))))))
 
-(defun spacemacs/projectile-shell ()
-  "Create a shell buffer at the project root and switch to it.
-Customize `shell-default-shell' to control what type of shell
-buffer you create. This function switches the current buffer
-view; to pop-up a full width buffer, use
-`spacemacs/projectile-shell-pop'."
-  (interactive)
-  (pcase shell-default-shell
-    ((or 'multi-term 'multi-vterm)
-     (projectile-with-default-dir (projectile-acquire-root)
-       (call-interactively shell-default-shell)))
-    ('eat (call-interactively #'eat-project))
-    (_ (call-interactively (or (intern-soft (format "projectile-run-%s" shell-default-shell))
-                               #'projectile-run-shell)))))
+;; Verbatim from `cm/rexel-agent-buffer' (init.el L1241-L1251), renamed and
+;; with the hint pointing at SPC o r p.
+(defun personal-shell--rexel-agent-buffer ()
+  "The rexel block buffer of the coding agent to push to.
+The only attached block, else one picked by name."
+  (require 'rexel)                      ; `rexel-block-buffers' isn't autoloaded
+  (let ((buffers (or (rexel-block-buffers)
+                     (user-error "No Rex block is attached: SPC o r p or M-x rexel-attach"))))
+    (if (cdr buffers)
+        (get-buffer (completing-read "Agent's block: "
+                                     (mapcar #'buffer-name buffers) nil t))
+      (car buffers))))
 
-(defun spacemacs/disable-hl-line-mode ()
-  "Locally disable global-hl-line-mode"
-  (interactive)
-  (setq-local global-hl-line-mode nil))
-
-(defun spacemacs/default-pop-shell ()
-  "Open the default shell in a popup using `shell-pop'.
-Additionally changes to working directory when the value of
-`shell-pop-autocd-to-working-dir' is non-nil (default)."
-  (interactive)
-  (let ((shell (cl-case shell-default-shell
-                 (multi-vterm 'multivterm)
-                 (multi-term 'multiterm)
-                 (shell 'inferior-shell)
-                 (t shell-default-shell))))
-    (call-interactively (intern (format "spacemacs/shell-pop-%S" shell)))))
-
-(defun spacemacs/resize-shell-to-desired-width ()
-  ;; `shell-pop--is-shell-buffer' is a buffer-local flag set by shell-pop on
-  ;; managed buffers (replaces the removed `shell-pop-last-shell-buffer-name'
-  ;; comparison). `bound-and-true-p' keeps this safe on shell-pop versions
-  ;; that predate the rewrite.
-  (when (and (bound-and-true-p shell-pop--is-shell-buffer)
-             (memq shell-pop-window-position '(left right)))
-    (enlarge-window-horizontally (- (/ (* (frame-width) shell-default-width)
-                                       100)
-                                    (window-width)))))
-
-(defmacro make-shell-pop-command (name func &optional shell)
-  "Create a function to open a shell via the function FUNC.
-SHELL is the SHELL function to use (i.e. when FUNC represents a terminal)."
-  `(defun ,(intern (concat "spacemacs/shell-pop-" name)) (index)
-     ,(format (concat "Toggle a popup window with `%S'.\n"
-                      "Multiple shells can be opened with a numerical prefix "
-                      "argument. Using the universal prefix argument will "
-                      "open the shell in the current buffer instead of a "
-                      "popup buffer.")
-              func)
-     (interactive "P")
-     (require 'shell-pop)
-     (if (equal '(4) index)
-         ;; no popup
-         (,func ,shell)
-       (shell-pop--set-shell-type
-        'shell-pop-shell-type
-        (list ,name
-              ,(if (bound-and-true-p layouts-enable-local-variables)
-                   `(concat "*" (spacemacs//current-layout-name) "-"
-                            (if (file-remote-p default-directory)
-                                "remote-"
-                              "")
-                            ,name "*")
-                 (concat "*" name "*"))
-              (lambda nil (,func ,shell))))
-       (shell-pop index)
-       (spacemacs/resize-shell-to-desired-width))))
-
-(defun spacemacs//toggle-shell-auto-completion-based-on-path ()
-  "Deactivates automatic completion on remote paths.
-Retrieving completions for Eshell blocks Emacs. Over remote
-connections the delay is often annoying, so it's better to let
-the user activate the completion manually."
-  (if (file-remote-p default-directory)
-      (setq-local company-idle-delay nil)
-    (setq-local company-idle-delay auto-completion-idle-delay)))
-
-(defun spacemacs/pcomplete-std-complete ()
-  (interactive)
-  (pcomplete-std-complete)
-  (evil-insert-state))
-
-;; Wrappers for non-standard shell commands
-(defun multighostel (&optional _)
-  "Wrapper to call ghostel with `t' to create a new ghostel frame"
-  (interactive)
-  (ghostel t))
-
-;; https://stackoverflow.com/a/6839968
-(defun spacemacs//inhibit-global-centered-cursor-mode ()
-  "Counter-act `global-centered-cursor-mode'."
-  (add-hook 'after-change-major-mode-hook
-            (lambda ()
-              (centered-cursor-mode 0))
-            :append
-            :local))
+;; Adapted from `cm/rexel-push' (init.el L1259-L1273): without
+;; `cm/rexel-push--default', whose default text belongs to corruptmemory's
+;; own code-review mode.
+(defun jpt/rexel-push (text)
+  "Type TEXT into the coding agent's Rex block and press RET.
+TEXT goes in as a bracketed paste, so a multi-line region stays one
+prompt.  Interactively, TEXT is the active region, else read from the
+minibuffer."
+  (interactive
+   (list (if (use-region-p)
+             (buffer-substring-no-properties (region-beginning) (region-end))
+           (read-string "Push to agent: "))))
+  (let ((buffer (personal-shell--rexel-agent-buffer)))
+    (with-current-buffer buffer
+      (ghostel-paste-string text)
+      (ghostel-send-string "\r"))
+    (message "Pushed to %s" (buffer-name buffer))))
 
 ;;; funcs.el ends here

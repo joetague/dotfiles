@@ -1,0 +1,236 @@
+#+TITLE: Personal shell layer
+#+TAGS: layer|tool|terminal
+
+* Table of Contents                                       :TOC_4_gh:noexport:
+- [[#description][Description]]
+  - [[#features][Features]]
+  - [[#sources][Sources]]
+- [[#install][Install]]
+  - [[#requirements][Requirements]]
+- [[#usage][Usage]]
+  - [[#rexel][Rexel]]
+    - [[#a-first-session][A first session]]
+    - [[#projects][Projects]]
+    - [[#sessions-tabs-and-blocks][Sessions, tabs and blocks]]
+    - [[#pushing-text-to-an-agent][Pushing text to an agent]]
+    - [[#connecting-to-servers][Connecting to servers]]
+  - [[#consult-rexel][consult-rexel]]
+  - [[#rexel-dashboard][rexel-dashboard]]
+  - [[#notifications][Notifications]]
+- [[#key-bindings][Key bindings]]
+  - [[#leader-keys-spc-o-r][Leader keys (SPC o r)]]
+  - [[#rexel-prefix-c-c-c-r][Rexel prefix (C-c C-r)]]
+  - [[#ghostel-buffers][Ghostel buffers]]
+  - [[#rexel-dashboard-buffer][rexel-dashboard buffer]]
+- [[#ownership-notes][Ownership notes]]
+
+* Description
+[[https://github.com/dakra/rexel][Rexel]] in Spacemacs: Rex multiplexer sessions shown in ghostel buffers.
+Rex keeps the shells (and the coding agents in them) running on its server,
+so a session can be open in the Rex app and in Emacs at the same time, and
+survives Emacs restarting.
+
+The upstream =shell= layer still provides ghostel, evil-ghostel, shell-pop
+and terminal-here; this layer adds to it.
+
+** Features
+- =rexel=: attach Rex sessions, one per project, as ghostel buffers.
+- =consult-rexel=: pickers with previews for blocks, sessions and tab layouts.
+- =rexel-dashboard=: a side window listing every block's program status
+  (working, idle, blocked, done, error).
+- =jpt/rexel-push=: send the region or a prompt to an agent's block.
+- macOS notifications when an agent in a terminal you are not looking at
+  is blocked, done or failed.
+- evil-ghostel's ESC-routing toggle moved to =C-c M-e=, so rexel keeps
+  =C-c C-r= in block buffers.
+
+** Sources
+Code copied from these is marked with a comment naming the file and lines:
+- sebhahn's =my-rexel= layer:
+  https://github.com/sebhahn/dotfiles/tree/9e3e632b8/spacemacs/.spacemacs.d/layers/my-rexel
+  (package recipes, consult-rexel setup, =rexel-dashboard.el=)
+- corruptmemory's =init.el=, lines 1133-1371:
+  https://github.com/corruptmemory/emacs-by-ai/blob/3e4cf5bc4/init.el#L1133-L1371
+  (=rexel-kill-buffer-action=, connect-hosts, push to agent, =yank-media=)
+
+Left out: sebhahn's ghostel frame-rate settings (they slow every ghostel
+shell to 4 redraws a second), corruptmemory's advice that shows attached
+blocks in the selected window (it advises a private rexel function), and
+corruptmemory's D-Bus notifications (replaced by =alert=, see [[#notifications][Notifications]]).
+
+* Install
+Add =personal-shell= to =dotspacemacs-configuration-layers=, after the
+=shell= layer.  rexel is not on MELPA, so Spacemacs builds =rexel= and
+=consult-rexel= from GitHub with quelpa on the next start; =websocket= comes
+from MELPA as a rexel dependency.
+
+** Requirements
+- The Rex app.  rexel finds =rex= on =exec-path= or, failing that, inside
+  =/Applications/Rex.app=; =rex= need not be on the PATH.  Set
+  =rexel-program= if it lives elsewhere.
+- ghostel 0.66 or later (pinned to melpa-stable in =.spacemacs=), with its
+  native module.
+- The upstream =shell= layer with =shell-enable-ghostel-support= on (the
+  default on macOS).
+
+* Usage
+** Rexel
+Rex organizes terminals as sessions, which hold tabs, which hold one or
+more blocks (a split tab has several).  rexel shows each block as a ghostel
+buffer named =*rex:SESSION:TAB*=.
+
+*** A first session
+1. ~SPC o r n~ (=rexel-new-session=) opens a shell in =*rex:SESSION:1*=,
+   in the current directory.
+2. ~C-c C-r 3~ splits it to the right with a second shell; ~C-c C-r c~
+   opens a new tab.
+3. ~C-c C-r d~ detaches: the buffers go, the shells keep running.
+4. Later, or from the Rex app, ~SPC o r a~ (=rexel-attach=) brings the
+   session back with its scrollback.  This layer sets
+   =rexel-attach-display= to =focused=, so attaching shows the session's
+   focused block without asking; ~C-c C-r =~ lays out the tab's blocks in
+   the frame's windows.
+
+*** Projects
+- ~SPC o r p~ (=rexel-project=) shows the current project's session,
+  labelled with the project's name, and creates it with a shell at the
+  project root.
+- ~SPC o r P~ (=rexel-project-new=) opens another tab in it.
+- =M-x rexel= also uses the project's session inside a project
+  (=rexel-default-session-function= is =rexel-project-session-label=), and
+  the =emacs= session elsewhere.
+
+The project is the one project.el finds (the git root), which matches
+Projectile for git repositories.
+
+*** Sessions, tabs and blocks
+- Killing a block buffer only lets go of the block: its program keeps
+  running on the server (=rexel-kill-buffer-action= is =keep=).  Close a
+  block on purpose with ~C-c C-r x~; ~C-c C-r /~ reopens the last one
+  closed, for about a minute.
+- ~C-c C-r m~ moves the current tab, programs running, to another session;
+  ~C-c C-r $~ renames the session.
+- ~C-c C-r u~ uploads a file to the block's machine and types its path;
+  ~C-c C-r y~ pastes the clipboard's image the same way (Claude Code turns
+  the path into an =[Image #N]=).
+
+*** Pushing text to an agent
+~SPC o r s~ or ~C-c C-r p~ (=jpt/rexel-push=) types the active region, or a
+prompt read from the minibuffer, into an attached block and presses RET.
+It goes in as a bracketed paste, so a multi-line region stays one prompt.
+With one block attached it goes there; with several it asks which.
+
+*** Connecting to servers
+=consult-rexel= lists the sessions of the servers rexel is connected to.
+~SPC o r c~ (=jpt/rexel-connect-hosts=) connects to every server rexel
+knows (=rex hosts= and =rexel-hosts=) without attaching anything, so their
+sessions show up in the picker.
+
+** consult-rexel
+Loads with rexel (it needs both consult and rexel) and turns on
+=consult-rexel-mode=.
+- ~SPC o r r~ (=consult-rexel=) lists the block buffers grouped by
+  session, then the other sessions of the connected servers, with the
+  current project's session first.  A block previews as its buffer and a
+  session as the end of its focused block, without attaching.  Choosing a
+  session attaches it; a name that matches nothing opens a tab with that
+  label.  With a prefix argument it runs =rexel=.
+- ~SPC o r t~ (=consult-rexel-tab=) picks a tab of a session and rebuilds
+  the frame's windows from its layout, previewing each one.
+- =consult-rexel-mode= adds the blocks to =consult-buffer= (~SPC b b~) as a
+  hidden source: narrow to it with ~x~.
+- With Embark, on a block in any buffer prompt, ~R d~ detaches its session,
+  ~R x~ closes the block and ~R $~ renames the session.  On a session in
+  =consult-rexel=: ~a~ attach, ~d~ detach, ~$~ rename, ~k~ destroy.
+
+** rexel-dashboard
+~SPC o r d~ or ~C-c C-r D~ opens a side window on the left listing the
+blocks of the local Rex server with the program status their programs
+report (OSC 7501; Rex reports it for Claude Code and Codex).  Rows sort by
+urgency: blocked, error, working, idle, done.  The columns are state,
+session, title, and what a blocked block waits on or its message.
+
+The list refreshes every 5 seconds while the window is visible
+(=rexel-dashboard-interval=), and only queries a running server: it never
+starts one.  By default it hides blocks without a status, such as plain
+shells; ~p~ shows them.  ~RET~ attaches the block's session and pops to its
+buffer.
+
+** Notifications
+When a program's status turns blocked, done or error in a terminal you are
+not looking at (=ghostel-status-notify-states=), ghostel calls =alert=.
+This layer sets =alert-default-style= to =osx-notifier=, so it appears as a
+macOS notification instead of an echo-area message.  The setting applies to
+every =alert= user.
+
+* Key bindings
+** Leader keys (SPC o r)
+In insert state, as in a terminal, use the Emacs leader ~M-m o r~ instead.
+
+| Key binding | Description                                          |
+|-------------+------------------------------------------------------|
+| ~SPC o r a~ | Attach a session (=rexel-attach=)                    |
+| ~SPC o r c~ | Connect to every known Rex server                    |
+| ~SPC o r d~ | Open the dashboard                                   |
+| ~SPC o r n~ | New session with a shell here                        |
+| ~SPC o r p~ | The current project's session                        |
+| ~SPC o r P~ | New tab in the project's session                     |
+| ~SPC o r r~ | Pick a block or session (=consult-rexel=)            |
+| ~SPC o r s~ | Push the region or a prompt to an agent's block      |
+| ~SPC o r t~ | Pick a tab and rebuild its layout (=consult-rexel-tab=) |
+
+** Rexel prefix (C-c C-r)
+Bound globally once rexel is installed.  Org, Python, Magit, gptel and
+CIDER bind =C-c C-r= themselves and keep it there.  Outside block buffers
+only ~a~, ~n~, ~=~, ~/~, ~p~, ~r~, ~t~, ~y~ and ~D~ are useful; ~u~ also
+works in Dired, sending the marked files.  Each of rexel's own keys works
+with Control held too (~C-c C-r C-d~ is ~C-c C-r d~).
+
+| Key binding    | Description                                     |
+|----------------+-------------------------------------------------|
+| ~C-c C-r 3~    | Split right                                     |
+| ~C-c C-r 2~    | Split below                                     |
+| ~C-c C-r <arrow>~ | Split to that side                           |
+| ~C-c C-r RET~  | Split below or right, where it fits             |
+| ~C-c C-r c~    | New tab                                         |
+| ~C-c C-r m~    | Move the tab to another session                 |
+| ~C-c C-r a~    | Attach a session                                |
+| ~C-c C-r n~    | New session                                     |
+| ~C-c C-r =~    | Lay out the tab's blocks in the frame's windows |
+| ~C-c C-r $~    | Rename the session                              |
+| ~C-c C-r u~    | Upload a file and type its path                 |
+| ~C-c C-r f~    | Forward a port                                  |
+| ~C-c C-r F~    | Reverse port forward                            |
+| ~C-c C-r x~    | Close the block (ends its program)              |
+| ~C-c C-r /~    | Reopen the last closed block                    |
+| ~C-c C-r d~    | Detach (the session keeps running)              |
+| ~C-c C-r r~    | =consult-rexel= (this layer)                    |
+| ~C-c C-r t~    | =consult-rexel-tab= (this layer)                |
+| ~C-c C-r p~    | Push to an agent's block (this layer)           |
+| ~C-c C-r y~    | Paste the clipboard's image (this layer)        |
+| ~C-c C-r D~    | Open the dashboard (this layer, also ~C-c C-r C-S-d~) |
+
+** Ghostel buffers
+| Key binding | Description                                                  |
+|-------------+--------------------------------------------------------------|
+| ~C-c M-e~   | Toggle whether ESC goes to a full-screen app or to evil (moved from ~C-c C-r~) |
+| ~SPC m e~   | The same, from normal state                                  |
+| ~C-c <escape>~ | Switch to normal state once (evil-ghostel)                |
+
+** rexel-dashboard buffer
+The buffer is in evilified state, so ~j~ / ~k~ move.
+
+| Key binding | Description                                   |
+|-------------+-----------------------------------------------|
+| ~RET~       | Attach the block's session and go to it       |
+| ~g~         | Refresh now                                   |
+| ~p~         | Show or hide blocks without a status          |
+| ~q~         | Close the window                              |
+
+* Ownership notes
+The upstream =shell= layer owns ghostel, evil-ghostel, shell-pop and
+terminal-here.  A later layer that defines =personal-shell/init-<pkg>=
+takes the package from it (Spacemacs warns and the last owner wins), so
+this layer only uses =post-init-= functions for upstream packages and never
+a =:toggle=.  It owns =rexel=, =consult-rexel=, =rexel-dashboard= (in
+=local/=) and =alert=.
