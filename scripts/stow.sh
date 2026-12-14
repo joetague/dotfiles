@@ -51,4 +51,6 @@ Untracked per-machine files (create as needed):
   ~/.gitconfig.local      git overrides, e.g. the work identity
   ~/.ssh/config.d/        per-machine SSH hosts
   ~/.claude/statusline.local   path to an extra status line script (work budget)
+  ~/.spacemacs.layers     Spacemacs layers for this machine, e.g. (work)
+  ~/.spacemacs.local      Spacemacs settings, e.g. work CLI profiles
 EOF

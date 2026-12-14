@@ -32,8 +32,12 @@ This function should only modify configuration layer settings."
    ;; than symlinked into ~/.emacs.d/private.
    dotspacemacs-configuration-layer-path '("~/proj/dotfiles/spacemacs/private/")
 
-   ;; List of configuration layers to load.
+   ;; List of configuration layers to load.  Layers for one machine only
+   ;; (e.g. `work') are listed in the untracked ~/.spacemacs.layers, as a
+   ;; list such as (work): this repo is public and shared by both Macs.
+   ;; ~/.spacemacs.local loads too late to add layers.
    dotspacemacs-configuration-layers
+   (append
    '(
      ;; https://github.com/syl20bnr/spacemacs/tree/develop/layers/+completion/auto-completion/README.org
      (auto-completion :variables
@@ -256,6 +260,14 @@ This function should only modify configuration layer settings."
      personal-org
      personal-llm
      )
+   (let ((file (expand-file-name "~/.spacemacs.layers")))
+     (when (file-readable-p file)
+       (condition-case err
+           (with-temp-buffer
+             (insert-file-contents file)
+             (read (current-buffer)))
+         (error (message "Ignoring %s: %s" file (error-message-string err))
+                nil)))))
 
 
    ;; List of additional packages that will be installed without being wrapped

@@ -1,4 +1,4 @@
-;;; funcs.el --- work-org layer functions file for Spacemacs. -*- lexical-binding: t -*-
+;;; funcs.el --- work layer functions file for Spacemacs. -*- lexical-binding: t -*-
 ;;
 ;; Copyright (c) 2012-2025 Sylvain Benner & Contributors
 ;;
@@ -22,13 +22,13 @@
 
 ;;; Commentary:
 
-;; Org helper functions for the work-org layer.
+;; Org helper functions for the work layer.
 
 ;;; Code:
 
 (require 'seq)
 
-(defun work-org--feedback-template (member)
+(defun work--feedback-template (member)
   "Build a feedback capture template for MEMBER (a plist)."
   (let ((key (plist-get member :key))
         (name (plist-get member :name))
@@ -37,36 +37,36 @@
      (concat "f" key)
      name
      'entry
-     (list 'file+olp work-org-feedback-file "Feedback" group name)
-     work-org-feedback-template
-     :work-org t)))
+     (list 'file+olp work-feedback-file "Feedback" group name)
+     work-feedback-template
+     :work t)))
 
-(defun work-org--feedback-others-template ()
+(defun work--feedback-others-template ()
   "Catch-all `Others' feedback template."
   (list "f~" "Others" 'entry
-        (list 'file+olp work-org-feedback-file "Feedback" "Others")
-        work-org-feedback-template
-        :work-org t))
+        (list 'file+olp work-feedback-file "Feedback" "Others")
+        work-feedback-template
+        :work t))
 
-(defun work-org--feedback-templates ()
+(defun work--feedback-templates ()
   "Return org-capture templates for work feedback."
   (append
    (list (list "f" "Feedback"))
-   (mapcar #'work-org--feedback-template work-org-team-members)
-   (list (work-org--feedback-others-template))))
+   (mapcar #'work--feedback-template work-team-members)
+   (list (work--feedback-others-template))))
 
-(defun work-org--work-org-template-p (template)
-  "Return non-nil when TEMPLATE belongs to the work-org layer."
+(defun work--template-p (template)
+  "Return non-nil when TEMPLATE belongs to the work layer."
   (let ((plist (nthcdr 5 template)))
-    (plist-get plist :work-org)))
+    (plist-get plist :work)))
 
-(defun work-org--install-feedback-templates ()
-  "Install feedback capture templates, replacing any previous work-org ones."
+(defun work--install-feedback-templates ()
+  "Install feedback capture templates, replacing any previous work ones."
   (setq org-capture-templates
         (append
          (seq-remove
           (lambda (template)
-            (or (work-org--work-org-template-p template)
+            (or (work--template-p template)
                 (and (consp template)
                      (stringp (car-safe template))
                      (stringp (car-safe (cdr-safe template)))
@@ -74,6 +74,11 @@
                      (string= (cadr template) "Feedback")
                      (null (nth 2 template)))))
           org-capture-templates)
-         (work-org--feedback-templates))))
+         (work--feedback-templates))))
+
+(defun work/find-feedback-file ()
+  "Open `work-feedback-file'."
+  (interactive)
+  (find-file work-feedback-file))
 
 ;;; funcs.el ends here
