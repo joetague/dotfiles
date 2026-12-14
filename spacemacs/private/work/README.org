@@ -1,0 +1,69 @@
+#+TITLE: Work layer
+#+TAGS: layer|tool|org
+
+* Description
+Work setup, enabled per machine by listing ~work~ in the untracked
+=~/.spacemacs.layers=, for example:
+
+#+BEGIN_SRC emacs-lisp
+  (work)
+#+END_SRC
+
+** Features
+- Org-capture feedback templates (=f= then a team member's key) into
+  ~work-feedback-file~, and a clocktable scoped to it. Formerly the
+  =work-org= layer; ~work-org-*~ variable names still work as obsolete aliases.
+- [[https://github.com/joetague/consult-databricks][consult-databricks]]: Databricks jobs, clusters, SQL warehouses and Unity
+  Catalog through the =databricks= CLI.
+- [[https://github.com/joetague/consult-newrelic][consult-newrelic]]: New Relic entities, NRQL queries, query history and
+  attributes through the =newrelic= CLI.
+
+* Install
+** Requirements
+- The CLIs from =Brewfile.work=, logged in: ~databricks auth login~, and
+  ~newrelic profile add~ with the API key from 1Password.
+- SSH access to Joe's private GitHub repos (the 1Password agent), unless the
+  packages are checked out under =~/proj/=.
+
+** Where the packages come from
+A checkout at =~/proj/consult-databricks/= or =~/proj/consult-newrelic/= is
+used in place (for developing them; it runs uncompiled). Otherwise quelpa
+clones the repo over SSH on the next start and installs only the package
+file, native-compiled like any other package.
+
+** Local settings
+Names of colleagues, profiles and accounts stay out of this public repo: set
+them in =~/.spacemacs.local=.
+
+#+BEGIN_SRC emacs-lisp
+  (setq work-team-members '((:key "A" :name "Alex" :group "Squad"))
+        consult-databricks-profile "prod"
+        consult-newrelic-profile "work"
+        consult-newrelic-account 1234567)
+#+END_SRC
+
+* Key bindings
+| Key         | Command                                   |
+|-------------+-------------------------------------------|
+| ~SPC o w f~ | open ~work-feedback-file~                 |
+| ~SPC o d d~ | Databricks dashboard (jobs, clusters, warehouses) |
+| ~SPC o d u~ | Unity Catalog: catalog, schema, objects   |
+| ~SPC o d t~ | tables, volumes and functions in a schema |
+| ~SPC o d j~ | jobs                                      |
+| ~SPC o d c~ | clusters                                  |
+| ~SPC o d w~ | SQL warehouses                            |
+| ~SPC o d p~ | Databricks profile                        |
+| ~SPC o n e~ | New Relic entities                        |
+| ~SPC o n a~ | APM services                              |
+| ~SPC o n h~ | hosts                                     |
+| ~SPC o n m~ | synthetic monitors                        |
+| ~SPC o n D~ | dashboards                                |
+| ~SPC o n q~ | NRQL query (TAB completes)                |
+| ~SPC o n l~ | live NRQL (runs when the input ends with ~;~) |
+| ~SPC o n H~ | NRQL history                              |
+| ~SPC o n t~ | event type, then attribute to insert      |
+| ~SPC o n p~ | New Relic profile                         |
+| ~SPC o n A~ | NRQL account                              |
+
+Embark actions on candidates: ~o~ browse, ~w~ copy URL, ~i~ copy id/GUID,
+~v~ view, ~n~ insert.

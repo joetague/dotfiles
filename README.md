@@ -47,6 +47,8 @@ Anything machine-specific or work-related lives in untracked local files, since 
 | `~/.ssh/config.d/*` | `Include` in `ssh/.ssh/config` | per-machine SSH hosts |
 | `~/.claude/settings.json` | Claude Code | per-machine Claude Code settings |
 | `~/.claude/statusline.local` | `claude/.claude/statusline-command.sh` | path to an extra status line script (work budget) |
+| `~/.spacemacs.layers` | `dotspacemacs/layers` in `.spacemacs` | extra Spacemacs layers for this machine, as a list: `(work)` |
+| `~/.spacemacs.local` | end of `dotspacemacs/user-config` | Spacemacs settings, e.g. work CLI profiles and `work-team-members` |
 
 ## XDG
 

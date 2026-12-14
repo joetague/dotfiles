@@ -1,4 +1,4 @@
-;;; config.el --- work-org layer config file for Spacemacs. -*- lexical-binding: t -*-
+;;; config.el --- work layer config file for Spacemacs. -*- lexical-binding: t -*-
 ;;
 ;; Copyright (c) 2012-2025 Sylvain Benner & Contributors
 ;;
@@ -22,41 +22,49 @@
 
 ;;; Commentary:
 
-;; Work Org mode configuration.
+;; Work configuration: org-capture feedback templates and clocktables.
+;; The work CLI tools (consult-databricks, consult-newrelic) are in
+;; packages.el.  Merged from the former work-org layer.
 
 ;;; Code:
 
-(defvar work-org-team-members '()
+;; Old names, so a work-org-* setq in an existing ~/.spacemacs.local keeps
+;; working.  Drop once the local file uses the new names.
+(define-obsolete-variable-alias 'work-org-team-members 'work-team-members "2026-12-14")
+(define-obsolete-variable-alias 'work-org-feedback-file 'work-feedback-file "2026-12-14")
+(define-obsolete-variable-alias 'work-org-feedback-template 'work-feedback-template "2026-12-14")
+
+(defvar work-team-members '()
   "List of team members used to generate feedback capture templates.
 Each entry is a plist with :key (single-character string appended to
 the `f' capture prefix), :name (display label and OLP leaf), and
 :group (`\"Squad\"' or `\"Tribe\"', used as the OLP grouping under
-`Feedback' in `work-org-feedback-file'), for example:
+`Feedback' in `work-feedback-file'), for example:
 
   (:key \"A\" :name \"Alex\" :group \"Squad\")
 
 Colleagues' names stay out of this public repo: set the real list in
 the untracked `~/.spacemacs.local', then re-run
-`work-org--install-feedback-templates' after `org-capture' loads.")
+`work--install-feedback-templates' after `org-capture' loads.")
 
-(defvar work-org-feedback-file
+(defvar work-feedback-file
   "~/org/work.org"
   "Org file where work feedback entries are stored.")
 
-(defvar work-org-feedback-template
+(defvar work-feedback-template
   "** %<%Y-%m-%d %H:%M> %^{something} %(org-set-tags \"crypt\")
     EVENT: %<%Y-%m-%d %H:%M>
     *Great:*
     *Workon:*
     "
-  "Capture template body for `work-org' feedback entries.")
+  "Capture template body for `work' feedback entries.")
 
 (with-eval-after-load 'org-capture
-  (work-org--install-feedback-templates))
+  (work--install-feedback-templates))
 
 (with-eval-after-load 'org
   (setq org-clock-clocktable-default-properties
-        `(:scope (,work-org-feedback-file ,(concat work-org-feedback-file "_archive"))
+        `(:scope (,work-feedback-file ,(concat work-feedback-file "_archive"))
           :maxlevel 2 :narrow 200! :block today)))
 
 ;;; config.el ends here

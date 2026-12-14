@@ -14,7 +14,7 @@ Only `.spacemacs` is stowed (to `~/.spacemacs`); nothing is symlinked into `~/.e
 
 Layers follow Spacemacs conventions (`~/.emacs.d/doc/CONVENTIONS.org`). Each layer's `packages.el` lists the packages it owns. Read it rather than relying on a summary here. Personal functions use the `jpt/` prefix; layer-internal functions use `<layer-name>--`.
 
-Active (see `dotspacemacs-configuration-layers` in `.spacemacs`):
+Active (see `dotspacemacs-configuration-layers` in `.spacemacs`; per-machine layers come from the untracked `~/.spacemacs.layers`, a list such as `(work)`, read in `dotspacemacs/layers` because `~/.spacemacs.local` loads too late to add layers):
 
 - **personal**: `jpt/*` utilities (JWT decode, UUIDs, line manipulation, true/false toggle, unix timestamps, native-comp helper). Keybindings under `SPC o` (`SPC o t` text, `SPC o u` utilities, `SPC o p` projectile).
 - **personal-devtools**: `mise`, `treesit-auto`, tree-sitter language sources, ts-mode links to the classic modes (extra parent, leader keys, and their `-local-vars-hook`, where layers start LSP; `-mode-hook` too for json/yaml), Projectile search path (`~/proj/`, depth 2).
@@ -24,11 +24,14 @@ Active (see `dotspacemacs-configuration-layers` in `.spacemacs`):
 - **personal-shell**: rexel (Rex multiplexer sessions in ghostel buffers), consult-rexel, and a local `rexel-dashboard` of block program status, all under `SPC o r` and `C-c C-r`. `jpt/rexel-push` sends the region or a prompt to an agent's block. `alert` uses macOS notifications for ghostel's program-status alerts. evil-ghostel's ESC-routing toggle moves from `C-c C-r` (rexel's prefix in block buffers) to `C-c M-e` and `SPC m e`. The upstream `shell` layer owns ghostel, shell-pop and terminal-here: a later layer's `init-<pkg>` takes ownership, so this layer must not define `init-` functions or `:toggle`s for upstream packages.
 - **personal-llm**: agent-shell and agent-shell-hq (`SPC $ a`), gptel and gptel-agent (`SPC $ g`), gptel-quick on Embark `?`, ob-gptel for org-babel. Backend is LM Studio: `personal-llm/refresh-lmstudio-models` fetches the model list from `personal-llm-lmstudio-base-url` (default `http://localhost:1234`). gptel pauses `window-purpose` while it runs (gptel issue #237).
 
+Per machine (listed in `~/.spacemacs.layers` on the work laptop and the home laptop):
+
+- **work**: work org-capture feedback templates and clocktable (from the former `work-org` layer; `work-org-*` variable names are obsolete aliases), `SPC o w f` opens `work-feedback-file`. consult-databricks (`SPC o d`) and consult-newrelic (`SPC o n`) from Joe's private repos: a checkout at `~/proj/<name>/` is used in place, otherwise quelpa clones `git@github.com:joetague/<name>.git` over SSH and installs only `<name>.el` (the test files need consult-cli-kit). CLIs come from `Brewfile.work`; profiles and the NRQL account go in `~/.spacemacs.local`.
+
 Inactive (defined, not in the layer list):
 
 - **dape**: Debug Adapter Protocol.
 - **personal-lang-clojure**: Clojure tooling stubs (clj-deps-new, jet, clay).
-- **work-org**: work org-capture templates.
 
 ## .spacemacs
 
