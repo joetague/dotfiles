@@ -797,6 +797,9 @@ If you are unsure, try setting them in `dotspacemacs/user-config' first."
   (add-to-list 'package-pinned-packages '(magit-section . "melpa-stable") t)
   (add-to-list 'package-pinned-packages '(transient . "melpa-stable") t)
   (add-to-list 'package-pinned-packages '(forge . "melpa-stable") t)
+  (add-to-list 'package-pinned-packages '(consult-gh . "melpa-stable") t)
+  (add-to-list 'package-pinned-packages '(consult-gh-embark . "melpa-stable") t)
+  (add-to-list 'package-pinned-packages '(consult-gh-forge . "melpa-stable") t)
 
   ;; Keep GPTel stable (extensive custom config)
   (add-to-list 'package-pinned-packages '(gptel . "melpa-stable") t)
