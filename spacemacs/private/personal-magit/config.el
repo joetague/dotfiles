@@ -22,7 +22,7 @@
 
 ;;; Commentary:
 
-;; Magit and Forge preferences.
+;; Magit, Forge and consult-gh preferences.
 
 ;;; Code:
 
@@ -44,5 +44,16 @@
   (setopt forge-topic-list-limit '(100 . -5))
   (setopt forge-owned-accounts
           '(("joetague"))))
+
+;; consult-gh.  Defaults kept: the repo in the current directory is offered
+;; first (`consult-gh-prioritize-local-folder' suggest), topics view in
+;; gfm-mode, and clone, delete and rename ask first.
+;; `consult-gh-favorite-orgs-list' differs per machine: set it in
+;; ~/.spacemacs.local.
+(with-eval-after-load 'consult-gh
+  (setopt consult-gh-default-clone-directory "~/proj/")
+  ;; Previews run `gh' synchronously and block Emacs, so only on demand.
+  (setopt consult-gh-show-preview t
+          consult-gh-preview-key "C-o"))
 
 ;;; config.el ends here
