@@ -21,7 +21,7 @@ The repo copy is the source of truth: `~/.zshrc`, `~/.spacemacs`, `~/.config/git
 
 `agents/AGENTS.md` holds the instructions shared by every coding agent in every project. Codex (`codex` package) and OpenCode (`.config/opencode/AGENTS.md`) reach it through links inside their packages; Claude imports it. Edit only `agents/AGENTS.md`.
 
-Not stowed: `Brewfile` (shared) plus `Brewfile.home` / `Brewfile.work` (per machine), `scripts/macos_tweaks.sh` (backs up each `defaults` key to `$XDG_DATA_HOME/macos-tweaks` before changing it), `scripts/org-capture.sh`, and `.dockerfunc` / `.myfuncs` (not sourced by the zsh config).
+Not stowed: `Brewfile` (shared) plus `Brewfile.home` / `Brewfile.work` (per machine), `scripts/macos_tweaks.sh` (backs up each `defaults` key to `$XDG_DATA_HOME/macos-tweaks` before changing it), `scripts/org-capture.sh`, `scripts/history-secrets.sh` (lists shell-history lines that look like secrets, masked by default; `--delete` removes them), and `.dockerfunc` / `.myfuncs` (not sourced by the zsh config).
 
 ## Gotchas
 
