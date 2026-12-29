@@ -425,7 +425,11 @@ This function should only modify configuration layer settings."
    ;; package can be defined with `:package', or a theme can be defined with
    ;; `:location' to download the theme package, refer the themes section in
    ;; DOCUMENTATION.org for the full theme specifications.
-   dotspacemacs-themes '(modus-vivendi
+   ;; merino-dark is Rex's Merino Dark terminal theme rebuilt on Modus (see
+   ;; spacemacs/themes/merino-dark-theme.el). A string :location is the theme's
+   ;; directory, as the Spacemacs maintainer describes in spacemacs#7373.
+   dotspacemacs-themes '((merino-dark :location "~/proj/dotfiles/spacemacs/themes/")
+                         modus-vivendi
                          modus-vivendi-deuteranopia
                          modus-vivendi-tinted
                          modus-vivendi-tritanopia)
@@ -448,8 +452,9 @@ This function should only modify configuration layer settings."
    ;; fixed-pitch faces. The `:size' can be specified as
    ;; a non-negative integer (pixel size), or a floating-point (point size).
    ;; Point size is recommended, because it's device independent. (default 10.0)
-   dotspacemacs-default-font '("Source Code Pro"
-                               :size 10.0
+   ;; Menlo 12 Regular (weight 400), as in Rex > Settings > Terminal > Typography.
+   dotspacemacs-default-font '("Menlo"
+                               :size 12.0
                                :weight normal
                                :width normal)
 
