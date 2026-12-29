@@ -7,8 +7,9 @@ Personal Spacemacs configuration: the `.spacemacs` dotfile plus private layers e
 Only `.spacemacs` is stowed (to `~/.spacemacs`); nothing is symlinked into `~/.emacs.d`. The dotfile points Spacemacs back at this repo:
 - `dotspacemacs-configuration-layer-path` → `~/proj/dotfiles/spacemacs/private/`
 - `auto-completion-private-snippets-directory` → `~/proj/dotfiles/spacemacs/private/snippets/`
+- the `:location` of the `merino-dark` entry in `dotspacemacs-themes` → `~/proj/dotfiles/spacemacs/themes/` (a directory string, as the maintainer describes in spacemacs#7373; `:location local` would mean `~/.emacs.d/private/local/`)
 
-`private/`, `plans/`, `.claude/`, and `CLAUDE.md` are excluded from stow via `--ignore` in `scripts/stow.sh`.
+`private/`, `plans/`, `themes/`, `.claude/`, and `CLAUDE.md` are excluded from stow via `--ignore` in `scripts/stow.sh`.
 
 ## Layers
 
@@ -45,7 +46,9 @@ Native compilation happens at package install, never at startup: `user-init` tur
 
 Most settings live in `dotspacemacs/user-config`, configured lazily with `with-eval-after-load`. `~/.spacemacs.local`, if present, is loaded at the end of user-config for machine-local overrides.
 
-Key choices: vertico (compleseus) with nerd-icons; vim editing style; shell is ghostel with zsh via the upstream `shell` layer (`SPC a t s g`), with vterm support disabled; fleetish-theme; undecorated-round frames.
+Key choices: vertico (compleseus) with nerd-icons; vim editing style; shell is ghostel with zsh via the upstream `shell` layer (`SPC a t s g`), with vterm support disabled; undecorated-round frames.
+
+Theme and font match the Rex terminal: Menlo 12 Regular, and `merino-dark` in `themes/`, always dark whatever the macOS appearance. It is a Modus 5 derivative theme (`modus-themes-theme`, Modus built into Emacs 31) whose palette `modus-themes-generate-palette` derives from Rex's Merino Dark colours, copied from `Rex.app/.../SuperDesignTokens.bundle/.../themes.json`. The 16 ANSI colours are exact, so ghostel/rexel buffers look like Rex. Tweak colours with `merino-dark-palette-overrides`. The palette maths needs a GUI frame: in `--batch` it rounds to 8 colours, so check derived colours in a GUI `emacs -Q`.
 
 ## Conventions When Editing
 
